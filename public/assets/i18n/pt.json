@@ -1,0 +1,69 @@
+{
+  "a11y": {
+    "skipLink": "Pular para o conteúdo principal",
+    "toggleTheme": "Alternar tema claro ou escuro",
+    "selectLanguage": "Selecionar idioma",
+    "mainNav": "Navegação principal",
+    "quickLinks": "Links rápidos",
+    "socialLinks": "Contatos externos"
+  },
+  "nav": {
+    "home": "Início",
+    "about": "Sobre",
+    "projects": "Projetos",
+    "contact": "Contato"
+  },
+  "header": {
+    "title": "Gustavo Vieira",
+    "subtitle": "APIs Robustas & Arquitetura Escalável"
+  },
+  "sections": {
+    "home": {
+      "badge": "Especialização",
+      "title": "Desenvolvedor Backend Java",
+      "subtitle": "Desenvolvimento de APIs RESTful resilientes, seguras e de alta performance. Teste as soluções diretamente por aqui através do Playground interativo.",
+      "placeholder": "Seção Início (será desenvolvida na Etapa 3)",
+      "ctaProjects": "Explorar Projetos & Playground",
+      "ctaContact": "Entrar em Contato"
+    },
+    "about": {
+      "badge": "Sobre Mim",
+      "title": "Perfil Profissional & Arquitetura",
+      "subtitle": "Especialista em construir serviços distribuídos, regras de negócio complexas, otimização de banco de dados e observabilidade.",
+      "placeholder": "Seção Sobre (será desenvolvida na Etapa 3)"
+    },
+    "projects": {
+      "badge": "Projetos em Produção",
+      "title": "Projetos & Playground Interativo",
+      "subtitle": "Explore os projetos backend com demonstrações reais conectadas aos serviços no Render.",
+      "placeholder": "Seção de Projetos e Playground (será desenvolvida na Etapa 2 e Etapa 3)",
+      "liveApi": "API Real",
+      "statelessAuth": "Auth Stateless",
+      "quickTest": "Teste em 30 segundos"
+    },
+    "contact": {
+      "badge": "Contato",
+      "title": "Vamos Conversar?",
+      "subtitle": "Disponível para oportunidades profissionais e projetos freelance. Respondo rapidamente.",
+      "placeholder": "Seção Contato (será desenvolvida na Etapa 3)",
+      "emailBtn": "Enviar E-mail (Gmail)",
+      "whatsappBtn": "Conversar no WhatsApp"
+    }
+  },
+  "theme": {
+    "light": "Claro",
+    "dark": "Escuro",
+    "switchToLight": "Mudar para modo claro",
+    "switchToDark": "Mudar para modo escuro"
+  },
+  "footer": {
+    "rights": "Todos os direitos reservados.",
+    "builtWith": "Construído com Angular (SSR) & Tailwind CSS.",
+    "backendDev": "Focado em desenvolvimento Backend."
+  },
+  "common": {
+    "loading": "Carregando...",
+    "viewDetails": "Ver detalhes",
+    "liveDemo": "Demonstração ao vivo"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "a11y": {
+    "skipLink": "Skip to main content",
+    "toggleTheme": "Toggle light or dark theme",
+    "selectLanguage": "Select language",
+    "mainNav": "Main navigation",
+    "quickLinks": "Quick links",
+    "socialLinks": "External contacts"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "projects": "Projects",
+    "contact": "Contact"
+  },
+  "header": {
+    "title": "Gustavo Vieira",
+    "subtitle": "Robust APIs & Scalable Architecture"
+  },
+  "sections": {
+    "home": {
+      "badge": "Specialization",
+      "title": "Backend Java Developer",
+      "subtitle": "Building resilient, secure, and high-performance RESTful APIs. Test solutions directly here via the interactive Playground.",
+      "placeholder": "Home Section (will be developed in Stage 3)",
+      "ctaProjects": "Explore Projects & Playground",
+      "ctaContact": "Get in Touch"
+    },
+    "about": {
+      "badge": "About Me",
+      "title": "Professional Profile & Architecture",
+      "subtitle": "Specialized in distributed services, complex business rules, database optimization, and observability.",
+      "placeholder": "About Section (will be developed in Stage 3)"
+    },
+    "projects": {
+      "badge": "Production Projects",
+      "title": "Projects & Interactive Playground",
+      "subtitle": "Explore backend projects with live demonstrations connected to Render services.",
+      "placeholder": "Projects & Playground Section (will be developed in Stage 2 and Stage 3)",
+      "liveApi": "Live API",
+      "statelessAuth": "Stateless Auth",
+      "quickTest": "Test in 30 seconds"
+    },
+    "contact": {
+      "badge": "Contact",
+      "title": "Let's Talk?",
+      "subtitle": "Available for full-time opportunities and freelance contracts. Quick response guaranteed.",
+      "placeholder": "Contact Section (will be developed in Stage 3)",
+      "emailBtn": "Send Email (Gmail)",
+      "whatsappBtn": "Chat on WhatsApp"
+    }
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "builtWith": "Built with Angular (SSR) & Tailwind CSS.",
+    "backendDev": "Focused on Backend development."
+  },
+  "common": {
+    "loading": "Loading...",
+    "viewDetails": "View details",
+    "liveDemo": "Live demo"
+  }
+}
