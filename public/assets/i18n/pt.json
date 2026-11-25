@@ -17,6 +17,9 @@
     "title": "Gustavo Vieira",
     "subtitle": "APIs Robustas & Arquitetura Escalável"
   },
+  "profile": {
+    "jobTitle": "Desenvolvedor Backend Java"
+  },
   "sections": {
     "home": {
       "badge": "Especialização",
@@ -65,5 +68,43 @@
     "loading": "Carregando...",
     "viewDetails": "Ver detalhes",
     "liveDemo": "Demonstração ao vivo"
+  },
+  "playground": {
+    "status": {
+      "waking": "Acordando o servidor… {{seconds}}s",
+      "online": "Online",
+      "unavailable": "Indisponível",
+      "checking": "Verificando..."
+    },
+    "repo": "Repositório",
+    "open": "Abrir Playground",
+    "retry": "Tentar novamente",
+    "docs": "Documentação",
+    "demoWarning": "Os dados de demonstração são temporários e resetam periodicamente",
+    "sessionActive": "Sessão demo ativa",
+    "recordedBanner": "Exemplo gravado: não é uma resposta ao vivo",
+    "tryLive": "Tentar ao vivo",
+    "scenarios": "Cenários",
+    "executeAll": "Executar tudo",
+    "restart": "Reiniciar",
+    "executeDisabled": "A execução está disponível quando o backend estiver online.",
+    "viewRecorded": "Ver exemplo gravado",
+    "networkFailure": "Falha de rede, CORS ou timeout. O cenário pode ser reiniciado em modo gravado.",
+    "authBearer": "Bearer · sessão demo",
+    "authNone": "Sem autenticação",
+    "executeStep": "Executar passo",
+    "copyCurl": "Copiar como cURL",
+    "copied": "Copiado",
+    "editRequest": "Editar request",
+    "path": "Path",
+    "body": "Body",
+    "sessionRenewed": "Sessão renovada",
+    "recorded": "gravado",
+    "copyResult": "Copiar resultado",
+    "truncated": "O corpo excedeu 50 KB e foi truncado.",
+    "underTheHood": "Por baixo dos panos",
+    "tabs": { "highlights": "Decisões técnicas", "code": "Código", "diagrams": "Diagramas" },
+    "result": { "expected": "esperado", "unexpected": "inesperado", "done": "concluído", "running": "executando", "failed": "falhou", "skipped": "ignorado", "pending": "pendente" },
+    "notFound": { "title": "Projeto não encontrado", "description": "Não existe um projeto com este identificador.", "home": "Voltar ao início" }
   }
 }

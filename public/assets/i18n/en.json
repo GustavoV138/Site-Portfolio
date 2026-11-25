@@ -17,6 +17,9 @@
     "title": "Gustavo Vieira",
     "subtitle": "Robust APIs & Scalable Architecture"
   },
+  "profile": {
+    "jobTitle": "Java Backend Developer"
+  },
   "sections": {
     "home": {
       "badge": "Specialization",
@@ -65,5 +68,43 @@
     "loading": "Loading...",
     "viewDetails": "View details",
     "liveDemo": "Live demo"
+  },
+  "playground": {
+    "status": {
+      "waking": "Waking server… {{seconds}}s",
+      "online": "Online",
+      "unavailable": "Unavailable",
+      "checking": "Checking..."
+    },
+    "repo": "Repository",
+    "open": "Open Playground",
+    "retry": "Try again",
+    "docs": "Documentation",
+    "demoWarning": "Demo data is temporary and resets periodically",
+    "sessionActive": "Demo session active",
+    "recordedBanner": "Recorded example: not a live response",
+    "tryLive": "Try live",
+    "scenarios": "Scenarios",
+    "executeAll": "Execute all",
+    "restart": "Restart",
+    "executeDisabled": "Execution is available when the backend is online.",
+    "viewRecorded": "View recorded example",
+    "networkFailure": "Network, CORS, or timeout failure. The scenario can restart in recorded mode.",
+    "authBearer": "Bearer · demo session",
+    "authNone": "No authentication",
+    "executeStep": "Execute step",
+    "copyCurl": "Copy as cURL",
+    "copied": "Copied",
+    "editRequest": "Edit request",
+    "path": "Path",
+    "body": "Body",
+    "sessionRenewed": "Session renewed",
+    "recorded": "recorded",
+    "copyResult": "Copy result",
+    "truncated": "The body exceeded 50 KB and was truncated.",
+    "underTheHood": "Under the hood",
+    "tabs": { "highlights": "Technical decisions", "code": "Code", "diagrams": "Diagrams" },
+    "result": { "expected": "expected", "unexpected": "unexpected", "done": "completed", "running": "running", "failed": "failed", "skipped": "skipped", "pending": "pending" },
+    "notFound": { "title": "Project not found", "description": "No project exists with this identifier.", "home": "Back to home" }
   }
 }

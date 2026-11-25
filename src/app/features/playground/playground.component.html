@@ -1,16 +1,159 @@
-<div class="py-24 px-4 sm:px-6 max-w-6xl mx-auto min-h-[70vh] flex flex-col justify-center">
-  <div
-    class="p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-900/50 text-center space-y-4"
-  >
-    <span
-      class="inline-block px-3 py-1 rounded-full text-xs font-mono font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800"
-    >
-      Playground Interativo
-    </span>
-    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Playground Engine (Etapa 2)</h1>
-    <p class="text-sm text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
-      O motor de execução dos cenários, substituição de variáveis, autenticação automática e
-      fallbacks visuais serão desenvolvidos na Etapa 2.
-    </p>
-  </div>
-</div>
+<section class="py-20 px-4 sm:px-6 max-w-6xl mx-auto min-h-[75vh]">
+  <a [routerLink]="['/']" fragment="projetos" class="mb-6 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+    ← {{ i18n.currentLang() === 'pt' ? 'Voltar aos projetos' : 'Back to projects' }}
+  </a>
+  @if (loading()) {
+    <div class="animate-pulse space-y-4" role="status" aria-live="polite">
+      <div class="h-8 w-2/3 rounded bg-slate-200 dark:bg-slate-800"></div>
+      <div class="h-24 rounded-xl bg-slate-100 dark:bg-slate-900"></div>
+    </div>
+  } @else if (!project()) {
+    <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-8 text-center">
+      <h1 class="text-2xl font-bold">{{ 'playground.notFound.title' | translate }}</h1>
+      <p class="mt-2 text-slate-600 dark:text-slate-400">{{ 'playground.notFound.description' | translate }}</p>
+      <a routerLink="/" class="inline-block mt-4 px-4 py-2 rounded bg-blue-600 text-white">
+        {{ 'playground.notFound.home' | translate }}
+      </a>
+    </div>
+  } @else {
+    @let currentProject = project()!;
+    @let backend = status.state(currentProject.id)();
+    <header class="space-y-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div><h1 class="text-3xl font-bold">{{ currentProject.name }}</h1>
+          <p class="mt-2 text-slate-600 dark:text-slate-300">{{ currentProject.summary | translate }}</p></div>
+        <app-backend-status [projectId]="currentProject.id"></app-backend-status>
+      </div>
+      <div class="flex flex-wrap gap-3 text-sm">
+        @if (currentProject.repoUrl) { <a [href]="currentProject.repoUrl" target="_blank" rel="noopener noreferrer" class="underline">{{ 'playground.repo' | translate }}</a> }
+        @if (currentProject.docsUrl) { <a [href]="currentProject.docsUrl" target="_blank" rel="noopener noreferrer" class="underline">{{ 'playground.docs' | translate }}</a> }
+      </div>
+    </header>
+
+    <div class="grid lg:grid-cols-[230px_1fr] gap-6 pt-6">
+      <aside class="space-y-3">
+        <p class="text-sm text-slate-600 dark:text-slate-400">{{ currentProject.problem | translate }}</p>
+        <div class="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 text-sm">{{ 'playground.demoWarning' | translate }}</div>
+        @if (sessions.hasSession(currentProject.id)) {
+          <span class="inline-flex rounded-full border border-emerald-300 px-3 py-1 text-xs text-emerald-700">{{ 'playground.sessionActive' | translate }}</span>
+        }
+      </aside>
+      <main class="space-y-6">
+        @if (runner.recordedMode()) {
+          <div class="rounded-lg border-2 border-amber-500 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 font-semibold" aria-live="polite">
+            {{ 'playground.recordedBanner' | translate }}
+            <button type="button" (click)="useLive()" class="ml-3 underline">{{ 'playground.tryLive' | translate }}</button>
+          </div>
+        }
+        <section aria-labelledby="scenarios-heading">
+          <h2 id="scenarios-heading" class="text-xl font-bold">{{ 'playground.scenarios' | translate }}</h2>
+          <div class="mt-3 grid sm:grid-cols-2 gap-3">
+            @for (scenario of currentProject.scenarios; track scenario.id) {
+              <button type="button" (click)="selectScenario(scenario)" [class.border-blue-500]="selectedScenario()?.id === scenario.id"
+                class="text-left rounded-xl border border-slate-200 dark:border-slate-800 p-4 hover:bg-slate-50 dark:hover:bg-slate-900">
+                <strong>{{ scenario.title | translate }}</strong>
+                <span class="mt-1 block text-sm text-slate-600 dark:text-slate-400">{{ scenario.description | translate }}</span>
+              </button>
+            }
+          </div>
+        </section>
+
+        @if (selectedScenario(); as scenario) {
+          <section class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6" aria-labelledby="scenario-heading">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><h2 id="scenario-heading" class="text-xl font-bold">{{ scenario.title | translate }}</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">{{ scenario.description | translate }}</p></div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" (click)="executeAll()" [disabled]="(backend.status !== 'online' && !runner.recordedMode()) || runner.batchRunning()" class="px-3 py-2 rounded bg-blue-600 text-white disabled:opacity-50">{{ 'playground.executeAll' | translate }}</button>
+                <button type="button" (click)="restart()" class="px-3 py-2 rounded border">{{ 'playground.restart' | translate }}</button>
+              </div>
+            </div>
+            @if (backend.status !== 'online') {
+              <div class="mt-3 text-sm text-amber-700 dark:text-amber-300">
+                {{ 'playground.executeDisabled' | translate }}
+                @if (backend.status === 'unavailable') { <button type="button" (click)="useRecorded()" class="ml-2 underline">{{ 'playground.viewRecorded' | translate }}</button> }
+              </div>
+            }
+            @if (runner.networkFailure()) {
+              <div class="mt-3 rounded border border-red-300 p-3 text-sm" role="status">
+                {{ 'playground.networkFailure' | translate }}
+                <button type="button" (click)="useRecorded()" class="ml-2 underline">{{ 'playground.viewRecorded' | translate }}</button>
+              </div>
+            }
+
+            <div class="mt-6 space-y-6">
+              @for (step of scenario.steps; track step.id; let index = $index) {
+                @let stepResult = result(step);
+                <article class="relative pl-7">
+                  <span class="absolute left-0 top-1 flex h-5 w-5 items-center justify-center rounded-full border bg-white dark:bg-slate-950 text-xs">{{ index + 1 }}</span>
+                  @if (index < scenario.steps.length - 1) { <span class="absolute left-[9px] top-7 h-[calc(100%-10px)] w-px bg-slate-300 dark:bg-slate-700"></span> }
+                  <div class="rounded-lg border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                    <div><h3 class="font-bold">{{ step.title | translate }}</h3><p class="text-sm text-slate-600 dark:text-slate-400">{{ step.explain | translate }}</p></div>
+                    <div class="rounded bg-slate-50 dark:bg-slate-950 p-3 text-sm overflow-x-auto">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded px-2 py-1 border font-mono font-bold">{{ step.request.method }}</span>
+                        <code class="break-all">{{ previewUrl(step) }}</code>
+                        <span class="rounded-full bg-slate-200 dark:bg-slate-800 px-2 py-1 text-xs">{{ step.auth === 'bearer' ? ('playground.authBearer' | translate) : ('playground.authNone' | translate) }}</span>
+                      </div>
+                      @if (previewBody(step) !== undefined) { <pre class="mt-3 whitespace-pre-wrap text-xs">{{ previewBody(step) | json }}</pre> }
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" (click)="executeStep(step)" [disabled]="(backend.status !== 'online' && !runner.recordedMode()) || runner.batchRunning()" class="px-3 py-2 rounded bg-emerald-600 text-white disabled:opacity-50">{{ 'playground.executeStep' | translate }}</button>
+                      <button type="button" (click)="copyCurl(step)" class="px-3 py-2 rounded border">{{ copied() === ('curl-' + step.id) ? ('playground.copied' | translate) : ('playground.copyCurl' | translate) }}</button>
+                      <button type="button" (click)="toggleEdit(step)" class="px-3 py-2 rounded border">{{ 'playground.editRequest' | translate }}</button>
+                    </div>
+                    @if (editOpen()[step.id]) {
+                      <div class="grid gap-3 rounded border p-3">
+                        <label class="text-sm">{{ 'playground.path' | translate }}<input [ngModel]="editPath()[step.id]" (ngModelChange)="setEditPath(step.id, $event); validateEdit(step, 'path')" class="mt-1 w-full rounded border bg-transparent px-3 py-2 font-mono" /></label>
+                        <label class="text-sm">{{ 'playground.body' | translate }}<textarea [ngModel]="editBody()[step.id]" (ngModelChange)="setEditBody(step.id, $event); validateEdit(step, 'body')" rows="8" class="mt-1 w-full rounded border bg-transparent px-3 py-2 font-mono"></textarea></label>
+                        @if (editErrors()[step.id]) { <p class="text-sm text-red-600">{{ editErrors()[step.id] }}</p> }
+                      </div>
+                    }
+                    @if (stepResult.status !== 'pending') {
+                      <div [id]="'result-' + step.id" tabindex="-1" aria-live="polite" class="rounded border p-3 space-y-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                          @if (stepResult.httpStatus !== null) { <span class="rounded border px-2 py-1 font-mono" [ngClass]="httpClass(stepResult.httpStatus)">{{ stepResult.httpStatus }}</span> }
+                          <span class="rounded-full border px-2 py-1 text-xs">{{ statusBadge(stepResult.status) | translate }}</span>
+                          @if (stepResult.recorded) { <span class="rounded-full border border-amber-500 px-2 py-1 text-xs">{{ 'playground.recorded' | translate }}</span> }
+                          @if (stepResult.elapsedMs !== null) { <span class="text-xs">{{ stepResult.elapsedMs | number:'1.0-0' }} ms</span> } @else { <span class="text-xs">—</span> }
+                        </div>
+                        @if (stepResult.renewedSession) { <p class="text-xs">{{ 'playground.sessionRenewed' | translate }}</p> }
+                        @if (stepResult.message) { <p class="text-sm">{{ stepResult.message }}</p> }
+                        @let detail = problemDetail(stepResult.body);
+                        @if (detail) { <div class="rounded border border-amber-300 p-3"><strong>{{ detail.title }}</strong><p class="text-sm">{{ detail.detail }}</p></div> }
+                        @if (stepResult.headers | keyvalue; as headers) {
+                          @if (headers.length) { <div class="flex flex-wrap gap-2 text-xs">@for (header of headers; track header.key) { <code>{{ header.key }}: {{ header.value }}</code> }</div> }
+                        }
+                        @if (stepResult.body !== null) {
+                          <button type="button" (click)="copyResult(step)" class="text-xs underline">{{ copied() === ('result-' + step.id) ? ('playground.copied' | translate) : ('playground.copyResult' | translate) }}</button>
+                          <pre class="max-h-96 overflow-auto rounded bg-slate-950 p-3 text-xs text-slate-100 whitespace-pre-wrap">{{ displayBody(step) }}</pre>
+                          @if (truncatedBody(step)) { <p class="text-xs text-amber-700">{{ 'playground.truncated' | translate }}</p> }
+                        }
+                      </div>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          </section>
+        }
+
+        <section class="rounded-xl border border-slate-200 dark:border-slate-800 p-4">
+          <h2 class="text-xl font-bold">{{ 'playground.underTheHood' | translate }}</h2>
+          <div class="mt-3 flex gap-2 border-b" role="tablist">
+            <button type="button" (click)="activeTab.set('highlights')" role="tab" [attr.aria-selected]="activeTab() === 'highlights'" class="px-3 py-2">{{ 'playground.tabs.highlights' | translate }}</button>
+            <button type="button" (click)="activeTab.set('code')" role="tab" [attr.aria-selected]="activeTab() === 'code'" class="px-3 py-2">{{ 'playground.tabs.code' | translate }}</button>
+            <button type="button" (click)="activeTab.set('diagrams')" role="tab" [attr.aria-selected]="activeTab() === 'diagrams'" class="px-3 py-2">{{ 'playground.tabs.diagrams' | translate }}</button>
+          </div>
+          @if (activeTab() === 'highlights') {
+            <ul class="mt-4 list-disc pl-5 space-y-1">@for (item of currentProject.highlights; track $index) { <li>{{ item | translate }}</li> }</ul>
+          } @else if (activeTab() === 'code') {
+            @for (snippet of currentProject.codeSnippets; track snippet.title) { @if (!isProjectCodeTodo(snippet)) { <div class="mt-4"><h3 class="font-semibold">{{ snippet.title }}</h3><pre class="mt-2 max-h-96 overflow-auto rounded bg-slate-950 p-3 text-xs text-slate-100">{{ snippet.code }}</pre></div> } }
+          } @else {
+            @for (diagram of currentProject.diagrams; track diagram.assetPath) { @if (!isDiagramTodo(diagram)) { <img [src]="diagram.assetPath" [alt]="diagram.title" class="mt-4 max-w-full" /> } }
+          }
+        </section>
+      </main>
+    </div>
+  }
+</section>

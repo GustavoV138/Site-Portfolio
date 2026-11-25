@@ -26,6 +26,11 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+[id] {
+  scroll-margin-top: 5rem;
 }
 
 /* Foco visível para conformidade com acessibilidade (WCAG 2.1 AA) */

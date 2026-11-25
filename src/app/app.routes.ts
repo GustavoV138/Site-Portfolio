@@ -8,6 +8,11 @@ export const routes: Routes = [
   },
   {
     path: 'playground',
+    redirectTo: 'playground/clinical-scheduling-api',
+    pathMatch: 'full',
+  },
+  {
+    path: 'playground/:projectId',
     loadComponent: () =>
       import('./features/playground/playground.component').then((m) => m.PlaygroundComponent),
   },

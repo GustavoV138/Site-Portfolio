@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO: Atualizar este domínio após configurar o site público.
+Sitemap: https://TODO.example/sitemap.xml
