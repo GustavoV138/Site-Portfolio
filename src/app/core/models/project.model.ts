@@ -3,7 +3,13 @@ import { I18n } from './i18n.model';
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type GeneratorType =
-  'futureDate' | `futureDateAfter:${string}:${number}` | 'phone' | 'email' | 'password' | string;
+  | 'futureDate'
+  | `futureDateAfter:${string}:${number}`
+  | 'phone'
+  | 'email'
+  | 'password'
+  | 'fullName'
+  | string;
 
 export interface ProjectAuth {
   type: 'jwt';
@@ -17,11 +23,13 @@ export interface CodeSnippet {
   title: string;
   language: string;
   code: string;
+  todo?: boolean;
 }
 
 export interface Diagram {
   title: string;
   assetPath: string;
+  todo?: boolean;
 }
 
 export interface ScenarioVar {

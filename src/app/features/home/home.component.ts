@@ -1,9 +1,17 @@
-import { Component, ElementRef, OnDestroy, AfterViewInit, PLATFORM_ID, ViewChild, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { isPlatformBrowser } from '@angular/common';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  PLATFORM_ID,
+  ViewChild,
+  inject,
+  signal,
+} from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { ProjectsService } from '../../core/services/projects.service';
-import { RouterLink } from '@angular/router';
 import { BackendStatusComponent } from '../../shared/components/backend-status/backend-status.component';
 import { I18nService } from '../../core/services/i18n.service';
 import { PROFILE_DATA } from '../../data/profile.data';
@@ -15,7 +23,6 @@ import { environment } from '../../../environments/environment';
   standalone: true,
   imports: [CommonModule, TranslatePipe, RouterLink, BackendStatusComponent],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.css',
 })
 export class HomeComponent implements AfterViewInit, OnDestroy {
   readonly projectsService = inject(ProjectsService);
@@ -37,18 +44,12 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   @ViewChild('carousel') carousel?: ElementRef<HTMLElement>;
 
   get emailUrl(): string {
-    const subject =
-      this.i18n.currentLang() === 'pt'
-        ? 'Contato pelo portfólio'
-        : 'Contact from portfolio';
+    const subject = this.i18n.translate('sections.contact.emailSubject');
     return `mailto:${this.profile.email}?subject=${encodeURIComponent(subject)}`;
   }
 
   get whatsappUrl(): string {
-    const message =
-      this.i18n.currentLang() === 'pt'
-        ? 'Olá! Vi seu portfólio e gostaria de conversar.'
-        : 'Hello! I saw your portfolio and would like to talk.';
+    const message = this.i18n.translate('sections.contact.whatsappMessage');
     return `https://wa.me/${this.profile.whatsappNumber}?text=${encodeURIComponent(message)}`;
   }
 
@@ -60,27 +61,46 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     return this.profile.linkedin;
   }
 
+  carouselItemLabel(index: number): string {
+    return this.i18n.translate('a11y.carouselItem', {
+      current: index + 1,
+      total: this.projects().length,
+    });
+  }
+
+  scenariosCountLabel(count: number): string {
+    return count === 1
+      ? this.i18n.translate('sections.projects.scenariosCountSingle')
+      : this.i18n.translate('sections.projects.scenariosCountPlural', { count });
+  }
+
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId) || !this.carousel) return;
-    this.cards = Array.from(this.carousel.nativeElement.querySelectorAll<HTMLElement>('[data-project-card]'));
-    this.updateCarouselState();
-    this.resizeObserver = new ResizeObserver(() => this.updateCarouselState());
-    this.resizeObserver.observe(this.carousel.nativeElement);
-
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) {
-          const index = this.cards.indexOf(visible.target as HTMLElement);
-          if (index >= 0) this.activeIndex.set(index);
-        }
-        this.updateEdges();
-      },
-      { root: this.carousel.nativeElement, threshold: [0.55, 0.75] },
+    this.cards = Array.from(
+      this.carousel.nativeElement.querySelectorAll<HTMLElement>('[data-project-card]'),
     );
-    this.cards.forEach((card) => this.observer?.observe(card));
+    this.updateCarouselState();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.updateCarouselState());
+      this.resizeObserver.observe(this.carousel.nativeElement);
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (visible) {
+            const index = this.cards.indexOf(visible.target as HTMLElement);
+            if (index >= 0) this.activeIndex.set(index);
+          }
+          this.updateEdges();
+        },
+        { root: this.carousel.nativeElement, threshold: [0.55, 0.75] },
+      );
+      this.cards.forEach((card) => this.observer?.observe(card));
+    }
   }
 
   ngOnDestroy(): void {
@@ -108,6 +128,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     const card = this.cards[index];
     if (!card || !this.carousel) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.activeIndex.set(index);
     card.scrollIntoView({
       behavior: reducedMotion ? 'auto' : 'smooth',
       inline: 'start',

@@ -1,7 +1,7 @@
 import { Injectable, PLATFORM_ID, inject, signal, WritableSignal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Subscription, timeout } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Subscription, TimeoutError, timeout } from 'rxjs';
 import { ProjectsService } from './projects.service';
 
 export type BackendStatus = 'idle' | 'waking' | 'online' | 'unavailable';
@@ -22,10 +22,19 @@ export class BackendStatusService {
   private readonly timers = new Map<string, ReturnType<typeof setInterval>>();
   private readonly subscriptions = new Map<string, Subscription>();
   private readonly attemptSubscriptions = new Map<string, Subscription>();
+  private readonly pendingChecks = new Map<string, Promise<void>>();
+  private readonly pendingResolvers = new Map<string, () => void>();
+  private bootstrapped = false;
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
-      queueMicrotask(() => this.bootstrap());
+      queueMicrotask(() => {
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(() => this.bootstrap(), { timeout: 1500 });
+        } else {
+          setTimeout(() => this.bootstrap(), 1);
+        }
+      });
     }
   }
 
@@ -45,8 +54,25 @@ export class BackendStatusService {
   }
 
   bootstrap(): void {
+    if (!isPlatformBrowser(this.platformId) || this.bootstrapped) return;
+    this.bootstrapped = true;
+    for (const project of this.projects.projects()) {
+      this.checkIfNeeded(project.id);
+    }
+  }
+
+  checkIfNeeded(projectId: string): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    for (const project of this.projects.projects()) this.check(project.id);
+    const current = this.state(projectId)();
+    if (current.status === 'waking') return;
+    if (
+      current.status === 'online' &&
+      current.lastOkAt !== null &&
+      Date.now() - current.lastOkAt <= 10 * 60 * 1000
+    ) {
+      return;
+    }
+    this.check(projectId);
   }
 
   retry(projectId: string): void {
@@ -62,7 +88,12 @@ export class BackendStatusService {
     ) {
       return true;
     }
-    await this.checkAndWait(projectId, 120_000);
+    const existing = this.pendingChecks.get(projectId);
+    if (existing) {
+      await existing;
+    } else {
+      await this.checkAndWait(projectId, 120_000);
+    }
     return this.state(projectId)().status === 'online';
   }
 
@@ -74,13 +105,16 @@ export class BackendStatusService {
     const project = this.projects.getProjectById(projectId);
     if (!project || !isPlatformBrowser(this.platformId)) return Promise.resolve();
 
-    this.subscriptions.get(projectId)?.unsubscribe();
-    this.attemptSubscriptions.get(projectId)?.unsubscribe();
-    this.clearTimer(projectId);
+    this.cancelInFlight(projectId);
 
     const startedAt = Date.now();
     const state = this.state(projectId);
-    state.set({ status: 'waking', elapsedSeconds: 0, lastOkAt: state().lastOkAt, retryAfterSeconds: null });
+    state.set({
+      status: 'waking',
+      elapsedSeconds: 0,
+      lastOkAt: state().lastOkAt,
+      retryAfterSeconds: null,
+    });
 
     const interval = setInterval(() => {
       const elapsed = Math.floor((Date.now() - startedAt) / 1000);
@@ -88,31 +122,50 @@ export class BackendStatusService {
     }, 1000);
     this.timers.set(projectId, interval);
 
-    return new Promise((resolve) => {
+    let settled = false;
+    const promise = new Promise<void>((resolve) => {
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        this.pendingResolvers.delete(projectId);
+        this.pendingChecks.delete(projectId);
+        resolve();
+      };
+      this.pendingResolvers.set(projectId, done);
+
       let attempt = 0;
       const delays = [2000, 3000, 5000];
 
       const tryOnce = () => {
+        if (settled) return;
         if (Date.now() - startedAt >= budgetMs) {
           this.finishUnavailable(projectId);
-          resolve();
+          done();
           return;
         }
         const subscription = this.http
-          .get(`${project.baseUrl}${project.healthPath}`, { observe: 'response', responseType: 'text' })
+          .get(`${project.baseUrl}${project.healthPath}`, {
+            observe: 'response',
+            responseType: 'text',
+          })
           .pipe(timeout(15_000))
           .subscribe({
             next: () => {
               this.finishOnline(projectId);
-              resolve();
+              done();
             },
-            error: () => {
+            error: (err: unknown) => {
+              if (!this.isRetryableError(err)) {
+                this.finishUnavailable(projectId);
+                done();
+                return;
+              }
               attempt++;
               const delay = attempt <= delays.length ? delays[attempt - 1] : 5000;
               const remaining = budgetMs - (Date.now() - startedAt);
               if (remaining <= 0) {
                 this.finishUnavailable(projectId);
-                resolve();
+                done();
                 return;
               }
               const retrySubscription = new Subscription();
@@ -125,6 +178,24 @@ export class BackendStatusService {
       };
       tryOnce();
     });
+
+    this.pendingChecks.set(projectId, promise);
+    return promise;
+  }
+
+  private isRetryableError(err: unknown): boolean {
+    if (err instanceof TimeoutError) return true;
+    if (err instanceof HttpErrorResponse) {
+      return err.status === 0 || err.status >= 500;
+    }
+    return true;
+  }
+
+  private cancelInFlight(projectId: string): void {
+    this.subscriptions.get(projectId)?.unsubscribe();
+    this.attemptSubscriptions.get(projectId)?.unsubscribe();
+    this.clearTimer(projectId);
+    this.pendingResolvers.get(projectId)?.();
   }
 
   private finishOnline(projectId: string): void {

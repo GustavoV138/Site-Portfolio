@@ -1,13 +1,10 @@
 export const environment = {
   production: true,
-  // TODO: Substituir pelo domínio público real do portfólio.
-  siteUrl: 'https://TODO.example',
+  siteUrl: 'https://gustavov138.github.io/site-portfolio-deploy/',
   ogImagePath: '/assets/og-image.svg',
   resumeUrl: null as string | null,
   backendApis: {
-    // URL base do backend no Render (free tier)
     clinicalScheduling: 'https://sistema-agendamento-de-consultas.onrender.com',
-    // TODO: Substituir pela URL real do Mini CRM API no Render quando disponível
-    miniCrm: 'https://mini-crm-api.onrender.com',
+    miniCrm: 'https://mini-crm-9b2r.onrender.com',
   },
 };

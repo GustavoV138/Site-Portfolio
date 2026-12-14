@@ -28,7 +28,6 @@ export const PROJECTS_DATA: Project[] = [
       'Flyway',
       'OpenAPI',
     ],
-    // TODO: Substituir pela URL real do repositório no GitHub quando disponível
     repoUrl: 'https://github.com/GustavoV138/sistema-agendamento-de-consultas',
     docsUrl: `${environment.backendApis.clinicalScheduling}/swagger-ui/index.html`,
     baseUrl: environment.backendApis.clinicalScheduling,
@@ -74,8 +73,7 @@ export const PROJECTS_DATA: Project[] = [
       {
         title: 'AppointmentService - Validação de Conflito de Horário',
         language: 'java',
-        code: `// TODO: Trecho do AppointmentService que valida conflito de horário
-// O desenvolvedor fornecerá o trecho oficial de código Java na próxima etapa.
+        code: `
 @Service
 public class AppointmentService {
 
@@ -120,8 +118,7 @@ public class AppointmentService {
     diagrams: [
       {
         title: 'Diagrama Entidade-Relacionamento (ERD)',
-        // TODO: Substituir pelo arquivo SVG real fornecido pelo desenvolvedor
-        assetPath: 'assets/diagrams/clinical-scheduling-erd.svg',
+        assetPath: 'assets/diagrams/clinical-scheduling-erd.svg'
       },
     ],
     scenarios: [
@@ -731,12 +728,10 @@ public class AppointmentService {
       en: 'Centralise customers and their multiple contact channels (phone, e-mail, etc.) in a simple, queryable way.',
     },
     tags: ['Java 21', 'Spring Boot', 'Spring Data JPA', 'H2', 'Maven', 'REST'],
-    // TODO: Substituir pela URL real do repositório no GitHub quando disponível
-    repoUrl: 'https://github.com/todo/mini-crm-api',
+    repoUrl: 'https://github.com/GustavoV138/Mini-CRM',
     docsUrl: `${(environment.backendApis as Apis).miniCrm}/swagger-ui/index.html`,
     baseUrl: (environment.backendApis as Apis).miniCrm,
     healthPath: '/health',
-    // Sem autenticação — todos os endpoints são públicos
     highlights: [
       {
         pt: 'Modelagem um-para-muitos com JPA (Cliente → Contatos)',
@@ -757,11 +752,9 @@ public class AppointmentService {
     ],
     codeSnippets: [
       {
-        // TODO: Substituir pelo trecho real do CustomerController / CustomerService
         title: 'CustomerController – Criação de cliente e vínculo de contato',
         language: 'java',
-        code: `// TODO: Trecho real do CustomerController a ser fornecido pelo desenvolvedor
-@RestController
+        code: `@RestController
 @RequestMapping("/clientes")
 public class CustomerController {
 
@@ -797,9 +790,8 @@ public class CustomerController {
     ],
     diagrams: [
       {
-        // TODO: Substituir pelo SVG real do diagrama ER do Mini CRM quando disponível
         title: 'Diagrama Entidade-Relacionamento (ERD)',
-        assetPath: 'assets/diagrams/mini-crm-erd.svg',
+        assetPath: 'assets/diagrams/mini-crm-erd.svg'
       },
     ],
     scenarios: [
@@ -845,7 +837,6 @@ public class CustomerController {
             fallbackResponse: {
               status: 201,
               body: {
-                // TODO [confirmar formato real da API]
                 id: 1,
                 nome: '{{name}}',
                 email: '{{email}}',
@@ -875,7 +866,6 @@ public class CustomerController {
             fallbackResponse: {
               status: 201,
               body: {
-                // TODO [confirmar formato real da API]
                 id: 1,
                 tipo: 'Telefone',
                 valor: '+55 (11) 99999-9999',
@@ -905,7 +895,6 @@ public class CustomerController {
             fallbackResponse: {
               status: 201,
               body: {
-                // TODO [confirmar formato real da API]
                 id: 2,
                 tipo: 'E-mail',
                 valor: '{{email}}',
@@ -920,7 +909,7 @@ public class CustomerController {
             },
             explain: {
               pt: 'Recupera todos os contatos do cliente e comprova que os dois canais registrados aparecem na resposta.',
-              en: "Retrieves all contacts for the customer and verifies that both registered channels appear in the response.",
+              en: 'Retrieves all contacts for the customer and verifies that both registered channels appear in the response.',
             },
             request: {
               method: 'GET',
@@ -931,7 +920,6 @@ public class CustomerController {
             fallbackResponse: {
               status: 200,
               body: [
-                // TODO [confirmar formato real da API]
                 { id: 1, tipo: 'Telefone', valor: '+55 (11) 99999-9999' },
                 { id: 2, tipo: 'E-mail', valor: '{{email}}' },
               ],
@@ -956,7 +944,6 @@ public class CustomerController {
             fallbackResponse: {
               status: 200,
               body: [
-                // TODO [confirmar formato real da API]
                 { id: 1, nome: '{{name}}', email: '{{email}}' },
               ],
             },
@@ -1001,7 +988,6 @@ public class CustomerController {
             fallbackResponse: {
               status: 400,
               body: {
-                // TODO [confirmar formato real da API — melhorias do backend necessárias]
                 type: 'https://api.mini-crm.com/errors/validation-error',
                 title: 'Erro de Validação nos Campos',
                 status: 400,
@@ -1034,7 +1020,6 @@ public class CustomerController {
             fallbackResponse: {
               status: 404,
               body: {
-                // TODO [confirmar formato real da API — melhorias do backend necessárias]
                 type: 'https://api.mini-crm.com/errors/customer-not-found',
                 title: 'Cliente Não Encontrado',
                 status: 404,

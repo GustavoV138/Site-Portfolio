@@ -4,8 +4,15 @@
     "toggleTheme": "Alternar tema claro ou escuro",
     "selectLanguage": "Selecionar idioma",
     "mainNav": "Navegação principal",
+    "desktopNav": "Navegação principal desktop",
+    "mobileNav": "Navegação principal móvel",
+    "goHome": "Ir para o início",
     "quickLinks": "Links rápidos",
-    "socialLinks": "Contatos externos"
+    "socialLinks": "Contatos externos",
+    "carouselIndicators": "Indicadores do carrossel",
+    "carouselPrevious": "Projeto anterior",
+    "carouselNext": "Próximo projeto",
+    "carouselItem": "{{current}} de {{total}}"
   },
   "nav": {
     "home": "Início",
@@ -25,7 +32,7 @@
       "badge": "Especialização",
       "title": "Desenvolvedor Backend Java",
       "subtitle": "Desenvolvimento de APIs RESTful resilientes, seguras e de alta performance. Teste as soluções diretamente por aqui através do Playground interativo.",
-      "placeholder": "Seção Início (será desenvolvida na Etapa 3)",
+      "livePrompt": "Meus projetos estão online. Teste-os abaixo.",
       "ctaProjects": "Explorar Projetos & Playground",
       "ctaContact": "Entrar em Contato"
     },
@@ -33,13 +40,16 @@
       "badge": "Sobre Mim",
       "title": "Perfil Profissional & Arquitetura",
       "subtitle": "Especialista em construir serviços distribuídos, regras de negócio complexas, otimização de banco de dados e observabilidade.",
-      "placeholder": "Seção Sobre (será desenvolvida na Etapa 3)"
+      "bio": "Sou desenvolvedor backend júnior, formado em Análise e Desenvolvimento de Sistemas, residindo atualmente em João Pessoa. Meu foco é Java e Spring Boot, gosto de construir APIs REST bem organizadas, com código separado em camadas, persistência em PostgreSQL e regras de negócio claras. Nos meus projetos já trabalhei com autenticação JWT, migrações com Flyway, validação de dados e documentação com OpenAPI/Swagger. Também fui além do backend: criei um app Android em Kotlin que consome uma das minhas próprias APIs. Como backend tem pouco apelo visual, montei este site com um Playground, onde você pode testar as principais funcionalidades dos meus projetos. Estou buscando minha primeira oportunidade como desenvolvedor backend, para aprender com um time e entregar código claro e organizado.",
+      "downloadResume": "Baixar currículo"
     },
     "projects": {
       "badge": "Projetos em Produção",
       "title": "Projetos & Playground Interativo",
       "subtitle": "Explore os projetos backend com demonstrações reais conectadas aos serviços no Render.",
-      "placeholder": "Seção de Projetos e Playground (será desenvolvida na Etapa 2 e Etapa 3)",
+      "scenariosCountSingle": "1 cenário interativo",
+      "scenariosCountPlural": "{{count}} cenários interativos",
+      "testBtn": "Testar",
       "liveApi": "API Real",
       "statelessAuth": "Auth Stateless",
       "quickTest": "Teste em 30 segundos"
@@ -48,9 +58,10 @@
       "badge": "Contato",
       "title": "Vamos Conversar?",
       "subtitle": "Disponível para oportunidades profissionais e projetos freelance. Respondo rapidamente.",
-      "placeholder": "Seção Contato (será desenvolvida na Etapa 3)",
       "emailBtn": "Enviar E-mail (Gmail)",
-      "whatsappBtn": "Conversar no WhatsApp"
+      "whatsappBtn": "Conversar no WhatsApp",
+      "emailSubject": "Contato pelo portfólio",
+      "whatsappMessage": "Olá! Vi seu portfólio e gostaria de conversar."
     }
   },
   "theme": {
@@ -69,14 +80,21 @@
     "viewDetails": "Ver detalhes",
     "liveDemo": "Demonstração ao vivo"
   },
+  "notFound": {
+    "title": "Página não encontrada",
+    "description": "O endereço solicitado não existe. Volte ao início para continuar navegando.",
+    "home": "Voltar ao início"
+  },
   "playground": {
     "status": {
-      "waking": "Acordando o servidor… {{seconds}}s",
+      "waking": "Conectando-se ao servidor… {{seconds}}s",
+      "wakingA11y": "Conectando-se ao servidor",
       "online": "Online",
       "unavailable": "Indisponível",
       "checking": "Verificando..."
     },
-    "repo": "Repositório",
+    "backToProjects": "Voltar aos projetos",
+    "repo": "GitHub",
     "open": "Abrir Playground",
     "retry": "Tentar novamente",
     "docs": "Documentação",
@@ -98,13 +116,46 @@
     "editRequest": "Editar request",
     "path": "Path",
     "body": "Body",
+    "invalidPath": "Path inválido.",
+    "unresolvedVar": "Variável não resolvida",
+    "editLimitExceeded": "Limite de 10 KB excedido.",
+    "invalidJson": "JSON inválido.",
     "sessionRenewed": "Sessão renovada",
     "recorded": "gravado",
     "copyResult": "Copiar resultado",
     "truncated": "O corpo excedeu 50 KB e foi truncado.",
     "underTheHood": "Por baixo dos panos",
+    "emptyCode": "Nenhum trecho de código disponível para este projeto no momento.",
+    "emptyDiagrams": "Nenhum diagrama disponível para este projeto no momento.",
+    "errors": {
+      "bootTimeout": "O servidor não respondeu dentro do tempo de inicialização.",
+      "requestFailed": "Falha ao executar a requisição.",
+      "invalidPath": "Path inválido: a requisição deve usar o baseUrl do projeto.",
+      "sessionFailed": "Não foi possível criar a sessão demo.",
+      "rateLimited": "Limite de requisições da demo atingido, tente novamente em alguns segundos",
+      "rateLimitedRetry": "Limite de requisições da demo atingido, tente novamente em {{seconds}}s",
+      "networkCorsTimeout": "Falha de rede, CORS ou timeout.",
+      "saveNotFound": "Não foi possível salvar \"{{varName}}\": jsonPath \"{{jsonPath}}\" não encontrou valor.",
+      "statusExpected": "Esperado: {{status}}",
+      "statusUnexpected": "Inesperado: recebeu {{status}}; esperado {{expected}}.",
+      "statusDone": "Concluído: {{status}}",
+      "statusOr": " ou ",
+      "statusUndefined": "não definido"
+    },
     "tabs": { "highlights": "Decisões técnicas", "code": "Código", "diagrams": "Diagramas" },
-    "result": { "expected": "esperado", "unexpected": "inesperado", "done": "concluído", "running": "executando", "failed": "falhou", "skipped": "ignorado", "pending": "pendente" },
-    "notFound": { "title": "Projeto não encontrado", "description": "Não existe um projeto com este identificador.", "home": "Voltar ao início" }
+    "result": {
+      "expected": "esperado",
+      "unexpected": "inesperado",
+      "done": "concluído",
+      "running": "executando",
+      "failed": "falhou",
+      "skipped": "ignorado",
+      "pending": "pendente"
+    },
+    "notFound": {
+      "title": "Projeto não encontrado",
+      "description": "Não existe um projeto com este identificador.",
+      "home": "Voltar ao início"
+    }
   }
 }

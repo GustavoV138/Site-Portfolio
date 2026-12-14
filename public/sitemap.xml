@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- TODO: Substituir https://TODO.example pelo domínio real em environment e neste arquivo. -->
-  <url><loc>https://TODO.example/</loc></url>
-  <url><loc>https://TODO.example/playground/clinical-scheduling-api</loc></url>
-  <url><loc>https://TODO.example/playground/mini-crm</loc></url>
+  <url><loc>https://gustavov138.github.io/Site-Portfolio//</loc></url>
+  <url><loc>https://gustavov138.github.io/Site-Portfolio/clinical-scheduling-api</loc></url>
+  <url><loc>https://gustavov138.github.io/Site-Portfolio/mini-crm</loc></url>
 </urlset>

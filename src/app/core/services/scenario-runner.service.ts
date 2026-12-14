@@ -6,15 +6,10 @@ import { Project, Scenario, Step } from '../models/project.model';
 import { extractJsonPath, generateScenarioVars, resolveTemplates } from '../utils/playground.utils';
 import { DemoSessionService } from './demo-session.service';
 import { BackendStatusService } from './backend-status.service';
+import { I18nService } from './i18n.service';
 
 export type StepRunStatus =
-  | 'pending'
-  | 'running'
-  | 'done'
-  | 'expected-error'
-  | 'unexpected'
-  | 'failed'
-  | 'skipped';
+  'pending' | 'running' | 'done' | 'expected-error' | 'unexpected' | 'failed' | 'skipped';
 
 export interface StepResult {
   status: StepRunStatus;
@@ -33,44 +28,39 @@ export class ScenarioRunnerService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly sessions = inject(DemoSessionService);
   private readonly backendStatus = inject(BackendStatusService);
+  private readonly i18n = inject(I18nService);
 
   readonly vars = signal<Record<string, unknown>>({});
   readonly stepResults = signal<Record<string, StepResult>>({});
   readonly recordedMode = signal(false);
   readonly networkFailure = signal(false);
   readonly batchRunning = signal(false);
-  private cancelRequested = false;
+  private runGeneration = 0;
 
   reset(project: Project, scenario: Scenario): void {
-    this.cancelRequested = true;
+    this.runGeneration++;
     this.vars.set(generateScenarioVars(scenario.vars));
     this.stepResults.set(
-      Object.fromEntries(
-        scenario.steps.map((step) => [
-          step.id,
-          this.emptyResult('pending'),
-        ]),
-      ),
+      Object.fromEntries(scenario.steps.map((step) => [step.id, this.emptyResult('pending')])),
     );
     this.recordedMode.set(false);
     this.networkFailure.set(false);
     this.batchRunning.set(false);
-    this.cancelRequested = false;
   }
 
   setRecordedMode(project: Project, scenario: Scenario, enabled: boolean): void {
+    this.reset(project, scenario);
     this.recordedMode.set(enabled);
     this.networkFailure.set(false);
-    if (enabled) this.reset(project, scenario);
   }
 
   restart(project: Project, scenario: Scenario): void {
-    this.cancelRequested = true;
     this.reset(project, scenario);
   }
 
   cancel(): void {
-    this.cancelRequested = true;
+    this.runGeneration++;
+    this.batchRunning.set(false);
   }
 
   async executeStep(
@@ -80,34 +70,39 @@ export class ScenarioRunnerService {
     overrides?: { path?: string; body?: unknown },
   ): Promise<StepResult> {
     if (!isPlatformBrowser(this.platformId)) return this.emptyResult('failed');
+    const gen = this.runGeneration;
     this.stepResults.update((values) => ({
       ...values,
-      [step.id]: { ...this.emptyResult('running'), ...values[step.id] },
+      [step.id]: { ...this.emptyResult('running'), ...values[step.id], status: 'running' },
     }));
 
-    if (this.recordedMode()) {
-      return this.executeRecorded(project, scenario, step);
-    }
-
     try {
+      if (this.recordedMode()) {
+        return await this.executeRecorded(step);
+      }
+
       const awake = await this.backendStatus.ensureAwake(project.id);
+      if (gen !== this.runGeneration) return this.emptyResult('pending');
       if (!awake) {
         this.networkFailure.set(true);
         const result = this.emptyResult(
           'failed',
-          'O servidor não respondeu dentro do tempo de inicialização.',
+          this.i18n.translate('playground.errors.bootTimeout'),
         );
         this.setStepResult(step.id, result);
         return result;
       }
       const result = await this.executeLive(project, step, false, overrides);
+      if (gen !== this.runGeneration) return this.emptyResult('pending');
       this.setStepResult(step.id, result);
-      if (result.status === 'unexpected') return result;
       return result;
     } catch (error) {
+      if (gen !== this.runGeneration) return this.emptyResult('pending');
       const result = this.emptyResult(
         'failed',
-        error instanceof Error ? error.message : 'Falha ao executar a requisição.',
+        error instanceof Error
+          ? error.message
+          : this.i18n.translate('playground.errors.requestFailed'),
       );
       this.setStepResult(step.id, result);
       return result;
@@ -120,24 +115,30 @@ export class ScenarioRunnerService {
     retriedSession: boolean,
     overrides?: { path?: string; body?: unknown },
   ): Promise<StepResult> {
-    let currentVars = this.vars();
+    const currentVars = this.vars();
     let resolvedRequest: unknown;
     try {
       resolvedRequest = resolveTemplates(
         overrides
-          ? { ...step.request, path: overrides.path ?? step.request.path, body: overrides.body ?? step.request.body }
+          ? {
+              ...step.request,
+              path: overrides.path ?? step.request.path,
+              body: overrides.body !== undefined ? overrides.body : step.request.body,
+            }
           : step.request,
         currentVars,
       );
     } catch (error) {
       return this.emptyResult(
         'failed',
-        error instanceof Error ? error.message : 'Erro ao resolver o request.',
+        error instanceof Error
+          ? error.message
+          : this.i18n.translate('playground.errors.requestFailed'),
       );
     }
     const request = resolvedRequest as typeof step.request;
     if (request.path.includes('://') || request.path.startsWith('//')) {
-      return this.emptyResult('failed', 'Path inválido: a requisição deve usar o baseUrl do projeto.');
+      return this.emptyResult('failed', this.i18n.translate('playground.errors.invalidPath'));
     }
     const url = `${project.baseUrl}${request.path}`;
 
@@ -147,7 +148,9 @@ export class ScenarioRunnerService {
     } catch (error) {
       return this.emptyResult(
         'failed',
-        error instanceof Error ? error.message : 'Não foi possível criar a sessão demo.',
+        error instanceof Error
+          ? error.message
+          : this.i18n.translate('playground.errors.sessionFailed'),
       );
     }
 
@@ -171,21 +174,38 @@ export class ScenarioRunnerService {
           })
           .pipe(timeout(20_000)),
       );
-      return this.buildLiveResult(project, step, response, performance.now() - started, retriedSession);
+      return this.buildLiveResult(step, response, performance.now() - started, retriedSession);
     } catch (error) {
-      if (error instanceof HttpErrorResponse && error.status === 401 && step.auth === 'bearer' && !retriedSession) {
-        this.sessions.clear(project.id);
-        await this.sessions.ensureSession(project);
-        const retry = await this.executeLive(project, step, true);
-        return { ...retry, message: retry.message, renewedSession: true };
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 401 &&
+        step.auth === 'bearer' &&
+        !retriedSession
+      ) {
+        try {
+          this.sessions.clear(project.id);
+          await this.sessions.ensureSession(project);
+          const retry = await this.executeLive(project, step, true, overrides);
+          return { ...retry, renewedSession: true };
+        } catch (sessionError) {
+          return this.emptyResult(
+            'failed',
+            sessionError instanceof Error
+              ? sessionError.message
+              : this.i18n.translate('playground.errors.sessionFailed'),
+          );
+        }
       }
       if (error instanceof HttpErrorResponse) {
         const elapsed = performance.now() - started;
+        if (error.status === 401 && step.auth === 'bearer') {
+          this.sessions.clear(project.id);
+        }
         if (error.status === 429) {
           const retryAfter = error.headers.get('retry-after');
           const message = retryAfter
-            ? `Limite de requisições da demo atingido, tente novamente em ${retryAfter}s`
-            : 'Limite de requisições da demo atingido, tente novamente em alguns segundos';
+            ? this.i18n.translate('playground.errors.rateLimitedRetry', { seconds: retryAfter })
+            : this.i18n.translate('playground.errors.rateLimited');
           return {
             ...this.emptyResult('failed', message),
             httpStatus: 429,
@@ -195,28 +215,35 @@ export class ScenarioRunnerService {
           };
         }
         const status = this.classifyStatus(error.status, step);
-        if (error.status === 0) this.networkFailure.set(true);
+        if (error.status === 0) {
+          this.networkFailure.set(true);
+          this.backendStatus.retry(project.id);
+        }
         return {
           status,
           httpStatus: error.status,
           elapsedMs: elapsed,
           body: this.parseBody(error.error),
           headers: this.readableHeaders(error),
-          message: this.statusMessage(status, error.status, step),
+          message:
+            error.status === 0
+              ? this.i18n.translate('playground.errors.networkCorsTimeout')
+              : this.statusMessage(status, error.status, step),
           recorded: false,
-          renewedSession: false,
+          renewedSession: retriedSession,
         };
       }
       this.networkFailure.set(true);
+      this.backendStatus.retry(project.id);
       return {
-        ...this.emptyResult('failed', 'Falha de rede, CORS ou timeout.'),
+        ...this.emptyResult('failed', this.i18n.translate('playground.errors.networkCorsTimeout')),
         elapsedMs: performance.now() - started,
+        renewedSession: retriedSession,
       };
     }
   }
 
   private buildLiveResult(
-    project: Project,
     step: Step,
     response: HttpResponse<string>,
     elapsed: number,
@@ -244,22 +271,32 @@ export class ScenarioRunnerService {
   }
 
   async executeAll(project: Project, scenario: Scenario): Promise<void> {
-    this.cancelRequested = false;
+    const gen = this.runGeneration;
     this.batchRunning.set(true);
-    for (const step of scenario.steps) {
-      if (this.cancelRequested) break;
-      const result = await this.executeStep(project, scenario, step);
-      if (result.status === 'unexpected' || result.status === 'failed') break;
-      await this.pause(350);
+    try {
+      for (let i = 0; i < scenario.steps.length; i++) {
+        if (gen !== this.runGeneration) return;
+        const step = scenario.steps[i];
+        const result = await this.executeStep(project, scenario, step);
+        if (gen !== this.runGeneration) return;
+        if (result.status === 'unexpected' || result.status === 'failed') {
+          for (let j = i + 1; j < scenario.steps.length; j++) {
+            this.setStepResult(scenario.steps[j].id, this.emptyResult('skipped'));
+          }
+          break;
+        }
+        if (i < scenario.steps.length - 1) {
+          await this.pause(350);
+        }
+      }
+    } finally {
+      if (gen === this.runGeneration) {
+        this.batchRunning.set(false);
+      }
     }
-    this.batchRunning.set(false);
   }
 
-  private async executeRecorded(
-    project: Project,
-    scenario: Scenario,
-    step: Step,
-  ): Promise<StepResult> {
+  private async executeRecorded(step: Step): Promise<StepResult> {
     const body = resolveTemplates(step.fallbackResponse.body, this.vars()) as unknown;
     const status = this.classifyStatus(step.fallbackResponse.status, step);
     const saveError = this.applySaves(step, body);
@@ -289,7 +326,10 @@ export class ScenarioRunnerService {
     for (const save of step.save) {
       const value = extractJsonPath(body, save.jsonPath);
       if (value === undefined || value === null || value === '') {
-        return `Não foi possível salvar "${save.varName}": jsonPath "${save.jsonPath}" não encontrou valor.`;
+        return this.i18n.translate('playground.errors.saveNotFound', {
+          varName: save.varName,
+          jsonPath: save.jsonPath,
+        });
       }
       next[save.varName] = value;
     }
@@ -306,12 +346,21 @@ export class ScenarioRunnerService {
   }
 
   private statusMessage(status: StepRunStatus, httpStatus: number, step: Step): string {
-    if (status === 'expected-error') return `Esperado: ${httpStatus}`;
-    if (status === 'unexpected') {
-      const expected = step.expect?.status.join(' ou ') ?? 'não definido';
-      return `Inesperado: recebeu ${httpStatus}; esperado ${expected}.`;
+    if (status === 'expected-error') {
+      return this.i18n.translate('playground.errors.statusExpected', { status: httpStatus });
     }
-    if (status === 'done') return `Concluído: ${httpStatus}`;
+    if (status === 'unexpected') {
+      const expected =
+        step.expect?.status.join(this.i18n.translate('playground.errors.statusOr')) ??
+        this.i18n.translate('playground.errors.statusUndefined');
+      return this.i18n.translate('playground.errors.statusUnexpected', {
+        status: httpStatus,
+        expected,
+      });
+    }
+    if (status === 'done') {
+      return this.i18n.translate('playground.errors.statusDone', { status: httpStatus });
+    }
     return '';
   }
 
@@ -324,7 +373,9 @@ export class ScenarioRunnerService {
     }
   }
 
-  private readableHeaders(response: HttpResponse<unknown> | HttpErrorResponse): Record<string, string> {
+  private readableHeaders(
+    response: HttpResponse<unknown> | HttpErrorResponse,
+  ): Record<string, string> {
     const allowed = ['content-type', 'location', 'retry-after', 'content-length'];
     const result: Record<string, string> = {};
     for (const name of allowed) {

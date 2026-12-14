@@ -10,7 +10,6 @@ import { SeoService } from './core/services/seo.service';
   standalone: true,
   imports: [RouterOutlet, HeaderComponent, FooterComponent, TranslatePipe],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css',
 })
 export class AppComponent {
   private readonly seo = inject(SeoService);

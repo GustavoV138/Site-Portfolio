@@ -1,55 +1,85 @@
 <section id="inicio" class="scroll-mt-24 min-h-[82vh] flex items-center px-4 sm:px-6">
   <div class="max-w-6xl mx-auto w-full">
     <div class="max-w-3xl space-y-7">
-      <p class="inline-flex rounded-full border border-blue-300/60 bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300">
+      <p
+        class="inline-flex rounded-full border border-blue-300/60 bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300"
+      >
         {{ 'sections.home.badge' | translate }}
       </p>
-      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+      <h1
+        class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-950 dark:text-white"
+      >
         {{ profile.name }}
       </h1>
       <p class="text-xl sm:text-2xl font-semibold text-blue-700 dark:text-blue-400">
-        {{ i18n.translateI18n({ pt: 'Desenvolvedor Backend Java', en: 'Java Backend Developer' }) }}
+        {{ profile.title | translate }}
       </p>
       <p class="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
         {{ 'sections.home.subtitle' | translate }}
       </p>
       <div class="flex flex-wrap gap-3">
-        <a href="#projetos" class="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-blue-700">
+        <a
+          href="#projetos"
+          class="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-blue-700"
+        >
           {{ 'sections.home.ctaProjects' | translate }}
         </a>
-        <a href="#contato" class="rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-900">
+        <a
+          href="#contato"
+          class="rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-900"
+        >
           {{ 'sections.home.ctaContact' | translate }}
         </a>
       </div>
-      <a href="#projetos" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 underline decoration-blue-500 underline-offset-4 dark:text-slate-300">
-        {{ i18n.currentLang() === 'pt' ? 'Meus projetos rodam ao vivo. Teste-os abaixo.' : 'My projects run live. Test them below.' }}
+      <a
+        href="#projetos"
+        class="inline-flex min-h-6 items-center gap-2 text-sm font-semibold text-slate-700 underline decoration-blue-500 underline-offset-4 dark:text-slate-300"
+      >
+        {{ 'sections.home.livePrompt' | translate }}
         <span aria-hidden="true">↓</span>
       </a>
     </div>
   </div>
 </section>
 
-<section id="sobre" class="scroll-mt-24 border-t border-slate-200 px-4 py-24 sm:px-6 dark:border-slate-800" aria-labelledby="heading-sobre">
+<section id="sobre" class="section-divider scroll-mt-24 px-4 py-24 sm:px-6">
   <div class="max-w-6xl mx-auto grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">{{ 'sections.about.badge' | translate }}</p>
-      <h2 id="heading-sobre" class="mt-3 text-3xl sm:text-4xl font-bold">{{ 'sections.about.title' | translate }}</h2>
+      <p
+        class="text-sm font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400"
+      >
+        {{ 'sections.about.badge' | translate }}
+      </p>
+      <h2 id="heading-sobre" class="mt-3 text-3xl sm:text-4xl font-bold">
+        {{ 'sections.about.title' | translate }}
+      </h2>
       <p class="mt-5 max-w-xl text-slate-600 dark:text-slate-300">
-        TODO: escrever bio — {{ i18n.currentLang() === 'pt' ? 'conteúdo a definir pelo desenvolvedor.' : 'content to be provided by the developer.' }}
+        {{ 'sections.about.bio' | translate }}
       </p>
       @if (resumeUrl) {
-        <a [href]="resumeUrl" target="_blank" rel="noopener noreferrer" class="mt-5 inline-block font-semibold text-blue-700 underline dark:text-blue-400">
-          {{ i18n.currentLang() === 'pt' ? 'Baixar currículo' : 'Download resume' }}
+        <a
+          [href]="resumeUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-5 inline-flex min-h-6 items-center font-semibold text-blue-700 underline dark:text-blue-400"
+        >
+          {{ 'sections.about.downloadResume' | translate }}
         </a>
       }
     </div>
     <div class="grid gap-4 sm:grid-cols-2">
       @for (category of skills; track category.label.pt) {
-        <article class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h3 class="font-bold">{{ i18n.translateI18n(category.label) }}</h3>
-          <ul class="mt-3 flex flex-wrap gap-2" aria-label="{{ i18n.translateI18n(category.label) }}">
+        <article
+          class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+        >
+          <h3 class="font-bold">{{ category.label | translate }}</h3>
+          <ul class="mt-3 flex flex-wrap gap-2" [attr.aria-label]="category.label | translate">
             @for (item of category.items; track item) {
-              <li class="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">{{ item }}</li>
+              <li
+                class="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+              >
+                {{ item }}
+              </li>
             }
           </ul>
         </article>
@@ -58,12 +88,20 @@
   </div>
 </section>
 
-<section id="projetos" class="scroll-mt-24 border-t border-slate-200 px-4 py-24 sm:px-6 dark:border-slate-800" aria-labelledby="heading-projetos">
+<section id="projetos" class="section-divider scroll-mt-24 px-4 py-24 sm:px-6">
   <div class="max-w-6xl mx-auto">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-widest text-indigo-700 dark:text-indigo-400">{{ 'sections.projects.badge' | translate }}</p>
-      <h2 id="heading-projetos" class="mt-3 text-3xl sm:text-4xl font-bold">{{ 'sections.projects.title' | translate }}</h2>
-      <p class="mt-3 max-w-3xl text-slate-600 dark:text-slate-300">{{ 'sections.projects.subtitle' | translate }}</p>
+      <p
+        class="text-sm font-semibold uppercase tracking-widest text-indigo-700 dark:text-indigo-400"
+      >
+        {{ 'sections.projects.badge' | translate }}
+      </p>
+      <h2 id="heading-projetos" class="mt-3 text-3xl sm:text-4xl font-bold">
+        {{ 'sections.projects.title' | translate }}
+      </h2>
+      <p class="mt-3 max-w-3xl text-slate-600 dark:text-slate-300">
+        {{ 'sections.projects.subtitle' | translate }}
+      </p>
     </div>
 
     <div class="mt-10 relative">
@@ -74,79 +112,154 @@
         [attr.aria-label]="'sections.projects.title' | translate"
         tabindex="0"
         (keydown)="onCarouselKeydown($event)"
-        class="project-carousel flex gap-5 overflow-x-auto pb-4 scroll-smooth snap-x snap-m mandatory md:[scrollbar-width:none]"
+        class="project-carousel flex gap-5 overflow-x-auto pb-4 scroll-smooth motion-reduce:scroll-auto snap-x snap-mandatory md:[scrollbar-width:none]"
       >
         @for (project of projects(); track project.id; let index = $index) {
-          <article
+          <div
             data-project-card
             role="group"
-            [attr.aria-label]="(index + 1) + ' de ' + projects().length"
+            [attr.aria-label]="carouselItemLabel(index)"
             class="project-card min-w-[85%] snap-start rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:min-w-[calc(50%-10px)]"
           >
             <div class="flex items-start justify-between gap-3">
               <h3 class="text-xl font-bold">{{ project.name }}</h3>
               <app-backend-status [projectId]="project.id"></app-backend-status>
             </div>
-            <p class="mt-4 min-h-24 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{{ i18n.translateI18n(project.summary) }}</p>
+            <p class="mt-4 min-h-24 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {{ project.summary | translate }}
+            </p>
             <div class="mt-4 flex flex-wrap gap-2">
               @for (tag of project.tags; track tag) {
-                <span class="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ tag }}</span>
+                <span
+                  class="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  >{{ tag }}</span
+                >
               }
             </div>
             <p class="mt-5 text-sm font-semibold text-slate-700 dark:text-slate-300">
-              {{ i18n.currentLang() === 'pt'
-                ? project.scenarios.length + ' cenários interativos'
-                : project.scenarios.length + ' interactive scenarios' }}
+              {{ scenariosCountLabel(project.scenarios.length) }}
             </p>
-            <div class="mt-5 flex flex-wrap items-center gap-4 text-sm">
+            <div class="mt-5 flex flex-wrap items-center gap-3 text-sm">
               @if (project.repoUrl) {
-                <a [href]="project.repoUrl" target="_blank" rel="noopener noreferrer" class="underline">{{ 'playground.repo' | translate }}</a>
+                <a
+                  [href]="project.repoUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="!inline-flex !min-h-10 !items-center !justify-center !rounded-lg !border !border-[#46515e] !bg-[#46515e] px-3.5 py-2 !font-semibold !text-white !no-underline transition-[filter] duration-200 hover:brightness-90 motion-reduce:transition-none"
+                  >{{ 'playground.repo' | translate }}</a
+                >
               }
               @if (project.docsUrl) {
-                <a [href]="project.docsUrl" target="_blank" rel="noopener noreferrer" class="underline">{{ 'playground.docs' | translate }}</a>
+                <a
+                  [href]="project.docsUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="!inline-flex !min-h-10 !items-center !justify-center !rounded-lg !border !border-[#a64b08] !bg-[#a64b08] px-3.5 py-2 !font-semibold !text-white !no-underline transition-[filter] duration-200 hover:brightness-90 motion-reduce:transition-none"
+                  >{{ 'playground.docs' | translate }}</a
+                >
               }
             </div>
-            <a [routerLink]="['/playground', project.id]" class="mt-6 inline-flex rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-700">
-              {{ i18n.currentLang() === 'pt' ? 'Testar' : 'Test' }}
+            <a
+              [routerLink]="['/playground', project.id]"
+              class="mt-6 inline-flex min-h-10 items-center rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-700"
+            >
+              {{ 'sections.projects.testBtn' | translate }}
             </a>
-          </article>
+          </div>
         }
       </div>
 
       @if (!hideCarouselControls()) {
         <div class="mt-4 flex items-center justify-between">
-          <button type="button" (click)="previous()" [disabled]="atStart()" [attr.aria-label]="i18n.currentLang() === 'pt' ? 'Projeto anterior' : 'Previous project'" class="rounded-lg border border-slate-300 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700">←</button>
-          <div class="flex gap-2" aria-label="Indicadores do carrossel">
+          <button
+            type="button"
+            (click)="previous()"
+            [disabled]="atStart()"
+            [attr.aria-label]="'a11y.carouselPrevious' | translate"
+            class="min-h-10 min-w-10 rounded-lg border border-slate-300 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700"
+          >
+            ←
+          </button>
+          <div class="flex gap-1" [attr.aria-label]="'a11y.carouselIndicators' | translate">
             @for (project of projects(); track project.id; let index = $index) {
-              <button type="button" (click)="scrollToCard(index)" [attr.aria-label]="(index + 1) + ' de ' + projects().length" [attr.aria-current]="activeIndex() === index ? 'true' : null" class="h-2.5 w-2.5 rounded-full border border-slate-400" [class.bg-blue-600]="activeIndex() === index"></button>
+              <button
+                type="button"
+                (click)="scrollToCard(index)"
+                [attr.aria-label]="carouselItemLabel(index)"
+                [attr.aria-current]="activeIndex() === index ? 'true' : null"
+                class="inline-flex min-h-6 min-w-6 items-center justify-center rounded-full"
+              >
+                <span
+                  class="h-2.5 w-2.5 rounded-full border border-slate-400"
+                  [class.bg-blue-600]="activeIndex() === index"
+                  aria-hidden="true"
+                ></span>
+              </button>
             }
           </div>
-          <button type="button" (click)="next()" [disabled]="atEnd()" [attr.aria-label]="i18n.currentLang() === 'pt' ? 'Próximo projeto' : 'Next project'" class="rounded-lg border border-slate-300 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700">→</button>
+          <button
+            type="button"
+            (click)="next()"
+            [disabled]="atEnd()"
+            [attr.aria-label]="'a11y.carouselNext' | translate"
+            class="min-h-10 min-w-10 rounded-lg border border-slate-300 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700"
+          >
+            →
+          </button>
         </div>
       }
     </div>
   </div>
 </section>
 
-<section id="contato" class="scroll-mt-24 border-t border-slate-200 px-4 py-24 sm:px-6 dark:border-slate-800" aria-labelledby="heading-contato">
+<section id="contato" class="section-divider scroll-mt-24 px-4 py-24 sm:px-6">
   <div class="max-w-6xl mx-auto">
-    <p class="text-sm font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-400">{{ 'sections.contact.badge' | translate }}</p>
-    <h2 id="heading-contato" class="mt-3 text-3xl sm:text-4xl font-bold">{{ 'sections.contact.title' | translate }}</h2>
-    <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">{{ 'sections.contact.subtitle' | translate }}</p>
+    <p class="text-sm font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-400">
+      {{ 'sections.contact.badge' | translate }}
+    </p>
+    <h2 id="heading-contato" class="mt-3 text-3xl sm:text-4xl font-bold">
+      {{ 'sections.contact.title' | translate }}
+    </h2>
+    <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">
+      {{ 'sections.contact.subtitle' | translate }}
+    </p>
     <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <a [href]="emailUrl" class="rounded-2xl border border-slate-200 p-5 hover:border-blue-400 dark:border-slate-800">
+      <a [href]="emailUrl" class="contact-card contact-card--email">
         <strong>E-mail</strong>
-        @if (profile.showRawContact) { <span class="mt-2 block break-all text-sm text-slate-600 dark:text-slate-400">{{ profile.email }}</span> }
+        @if (profile.showRawContact) {
+          <span class="mt-2 block break-all text-sm">{{ profile.email }}</span>
+        }
       </a>
-      <a [href]="whatsappUrl" target="_blank" rel="noopener noreferrer" class="rounded-2xl border border-slate-200 p-5 hover:border-emerald-400 dark:border-slate-800">
+      <a
+        [href]="whatsappUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="contact-card contact-card--whatsapp"
+      >
         <strong>WhatsApp</strong>
-        @if (profile.showRawContact) { <span class="mt-2 block text-sm text-slate-600 dark:text-slate-400">{{ profile.phone }}</span> }
+        @if (profile.showRawContact) {
+          <span class="mt-2 block text-sm">{{ profile.phone }}</span>
+        }
       </a>
       @if (!githubUrl.includes('TODO')) {
-        <a [href]="githubUrl" target="_blank" rel="noopener noreferrer" class="rounded-2xl border border-slate-200 p-5 hover:border-slate-500 dark:border-slate-800"><strong>GitHub</strong></a>
+        <a
+          [href]="githubUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="contact-card contact-card--github"
+        >
+          <strong>GitHub</strong>
+        </a>
       }
       @if (!linkedinUrl.includes('TODO')) {
-        <a [href]="linkedinUrl" target="_blank" rel="noopener noreferrer" class="rounded-2xl border border-slate-200 p-5 hover:border-slate-500 dark:border-slate-800"><strong>LinkedIn</strong></a>
+        <a
+          [href]="linkedinUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="contact-card contact-card--linkedin"
+        >
+          <strong>LinkedIn</strong>
+        </a>
       }
     </div>
   </div>

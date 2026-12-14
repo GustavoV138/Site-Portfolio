@@ -12,7 +12,7 @@
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
         <span>{{ profile.name }}</span>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">
+      <p class="text-xs text-slate-600 dark:text-slate-300">
         &copy; {{ currentYear }} — {{ 'footer.rights' | translate }}
         {{ 'footer.builtWith' | translate }}
       </p>
@@ -21,10 +21,22 @@
     <!-- Links externos permitidos: Gmail (mailto) e WhatsApp (wa.me) -->
     <div class="flex items-center gap-4 text-xs font-medium">
       @if (!profile.github.includes('TODO')) {
-        <a [href]="profile.github" target="_blank" rel="noopener noreferrer" class="underline">GitHub</a>
+        <a
+          [href]="profile.github"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-6 items-center underline"
+          >GitHub</a
+        >
       }
       @if (!profile.linkedin.includes('TODO')) {
-        <a [href]="profile.linkedin" target="_blank" rel="noopener noreferrer" class="underline">LinkedIn</a>
+        <a
+          [href]="profile.linkedin"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-6 items-center underline"
+          >LinkedIn</a
+        >
       }
     </div>
   </div>

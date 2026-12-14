@@ -1,5 +1,13 @@
 import { GeneratorType, ScenarioVar } from '../models/project.model';
 
+export type JsonTokenType =
+  'key' | 'string' | 'number' | 'boolean' | 'null' | 'punctuation' | 'whitespace' | 'plain';
+
+export interface JsonToken {
+  type: JsonTokenType;
+  value: string;
+}
+
 export function resolveTemplates(value: unknown, vars: Record<string, unknown>): unknown {
   if (typeof value === 'string') {
     return value.replace(/\{\{([^{}]+)\}\}/g, (_match, name: string) => {
@@ -39,9 +47,12 @@ export function generateVar(generator: GeneratorType, vars: Record<string, unkno
   if (typeof generator === 'string' && generator.startsWith('futureDateAfter:')) {
     const [, varName, rawDays] = generator.split(':');
     const source = vars[varName];
-    const sourceDate = typeof source === 'string' ? new Date(`${source}T12:00:00`) : new Date();
-    const days = Number(rawDays) || 1;
-    sourceDate.setDate(sourceDate.getDate() + days);
+    const sourceDate =
+      typeof source === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(source)
+        ? new Date(`${source}T12:00:00`)
+        : new Date();
+    const days = Number(rawDays);
+    sourceDate.setDate(sourceDate.getDate() + (Number.isFinite(days) ? days : 1));
     return formatDate(sourceDate);
   }
   switch (generator) {
@@ -70,10 +81,45 @@ export function extractJsonPath(obj: unknown, path: string): unknown {
     .split('.')
     .filter(Boolean);
   for (const key of normalized) {
-    if (current === null || current === undefined) return undefined;
+    if (current === null || current === undefined || typeof current !== 'object') {
+      return undefined;
+    }
     current = (current as Record<string, unknown>)[key];
   }
   return current;
+}
+
+/**
+ * Tokenizador simples de JSON para renderização segura via template Angular (sem innerHTML).
+ */
+export function tokenizeJson(text: string): JsonToken[] {
+  const tokens: JsonToken[] = [];
+  const pattern =
+    /(\s+)|("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false)\b|\b(null)\b|([{}[\],:])|([^\s"{}[\],:]+)/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match[1]) {
+      tokens.push({ type: 'whitespace', value: match[1] });
+    } else if (match[2]) {
+      if (match[3]) {
+        tokens.push({ type: 'key', value: match[2] });
+        tokens.push({ type: 'punctuation', value: match[3] });
+      } else {
+        tokens.push({ type: 'string', value: match[2] });
+      }
+    } else if (match[4]) {
+      tokens.push({ type: 'number', value: match[4] });
+    } else if (match[5]) {
+      tokens.push({ type: 'boolean', value: match[5] });
+    } else if (match[6]) {
+      tokens.push({ type: 'null', value: match[6] });
+    } else if (match[7]) {
+      tokens.push({ type: 'punctuation', value: match[7] });
+    } else if (match[8]) {
+      tokens.push({ type: 'plain', value: match[8] });
+    }
+  }
+  return tokens;
 }
 
 function formatDate(date: Date): string {

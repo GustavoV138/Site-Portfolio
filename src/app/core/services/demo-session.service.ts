@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 import { Project } from '../models/project.model';
 import { extractJsonPath, resolveTemplates } from '../utils/playground.utils';
@@ -26,11 +26,10 @@ export class DemoSessionService {
     const credentials = resolveTemplates(project.auth.credentialsTemplate, { random });
     const response = await firstValueFrom(
       this.http
-        .post<string>(
-          `${project.baseUrl}${project.auth.registerPath}`,
-          credentials,
-          { observe: 'response', responseType: 'text' as 'json' },
-        )
+        .post<string>(`${project.baseUrl}${project.auth.registerPath}`, credentials, {
+          observe: 'response',
+          responseType: 'text' as 'json',
+        })
         .pipe(timeout(20_000)),
     );
     const body = this.parseResponse(response.body);

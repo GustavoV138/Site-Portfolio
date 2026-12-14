@@ -1,14 +1,19 @@
-import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, PLATFORM_ID, inject, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { isPlatformBrowser } from '@angular/common';
+import { Subscription } from 'rxjs';
 import { ProjectsService } from '../../core/services/projects.service';
 import { BackendStatusService } from '../../core/services/backend-status.service';
 import { ScenarioRunnerService, StepResult } from '../../core/services/scenario-runner.service';
 import { DemoSessionService } from '../../core/services/demo-session.service';
 import { Project, Scenario, Step } from '../../core/models/project.model';
-import { resolveTemplates } from '../../core/utils/playground.utils';
+import {
+  JsonToken,
+  JsonTokenType,
+  resolveTemplates,
+  tokenizeJson,
+} from '../../core/utils/playground.utils';
 import { I18nService } from '../../core/services/i18n.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { BackendStatusComponent } from '../../shared/components/backend-status/backend-status.component';
@@ -16,16 +21,10 @@ import { BackendStatusComponent } from '../../shared/components/backend-status/b
 @Component({
   selector: 'app-playground',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterLink,
-    TranslatePipe,
-    BackendStatusComponent,
-  ],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, BackendStatusComponent],
   templateUrl: './playground.component.html',
 })
-export class PlaygroundComponent {
+export class PlaygroundComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly projects = inject(ProjectsService);
   readonly status = inject(BackendStatusService);
@@ -33,6 +32,7 @@ export class PlaygroundComponent {
   readonly sessions = inject(DemoSessionService);
   readonly i18n = inject(I18nService);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly routeSub: Subscription;
 
   readonly project = signal<Project | null>(null);
   readonly selectedScenario = signal<Scenario | null>(null);
@@ -45,7 +45,8 @@ export class PlaygroundComponent {
   readonly copied = signal<string | null>(null);
 
   constructor() {
-    this.route.paramMap.subscribe((params) => {
+    this.routeSub = this.route.paramMap.subscribe((params) => {
+      this.runner.cancel();
       const id = params.get('projectId');
       const found = id ? this.projects.getProjectById(id) : undefined;
       this.project.set(found ?? null);
@@ -53,12 +54,20 @@ export class PlaygroundComponent {
       if (found) {
         const scenario = found.scenarios[0] ?? null;
         this.selectScenario(scenario);
-        if (isPlatformBrowser(this.platformId)) this.status.retry(found.id);
+        if (isPlatformBrowser(this.platformId)) {
+          queueMicrotask(() => this.status.checkIfNeeded(found.id));
+        }
       }
     });
   }
 
+  ngOnDestroy(): void {
+    this.runner.cancel();
+    this.routeSub.unsubscribe();
+  }
+
   selectScenario(scenario: Scenario | null): void {
+    this.clearEdits();
     this.selectedScenario.set(scenario);
     if (this.project() && scenario) this.runner.reset(this.project()!, scenario);
   }
@@ -73,14 +82,14 @@ export class PlaygroundComponent {
     if (!project || !scenario) return;
     let overrides: { path?: string; body?: unknown } | undefined;
     if (this.editOpen()[step.id]) {
+      this.validateEdit(step, 'path');
+      if (this.editErrors()[step.id]) return;
+      this.validateEdit(step, 'body');
+      if (this.editErrors()[step.id]) return;
       let body: unknown = undefined;
       const bodyText = this.editBody()[step.id];
       if (bodyText !== undefined) {
-        try {
-          body = bodyText.trim() ? JSON.parse(bodyText) : undefined;
-        } catch {
-          body = bodyText;
-        }
+        body = bodyText.trim() ? JSON.parse(bodyText) : undefined;
       }
       overrides = { path: this.editPath()[step.id], body };
     }
@@ -100,18 +109,21 @@ export class PlaygroundComponent {
   restart(): void {
     const project = this.project();
     const scenario = this.selectedScenario();
+    this.clearEdits();
     if (project && scenario) this.runner.restart(project, scenario);
   }
 
   useRecorded(): void {
     const project = this.project();
     const scenario = this.selectedScenario();
+    this.clearEdits();
     if (project && scenario) this.runner.setRecordedMode(project, scenario, true);
   }
 
   useLive(): void {
     const project = this.project();
     const scenario = this.selectedScenario();
+    this.clearEdits();
     if (project && scenario) {
       this.runner.setRecordedMode(project, scenario, false);
       this.status.retry(project.id);
@@ -122,13 +134,23 @@ export class PlaygroundComponent {
     const project = this.project();
     if (!project) return '';
     try {
+      const vars = this.runner.vars();
       const path =
-        this.editPath()[step.id] ??
-        (resolveTemplates(step.request.path, this.runner.vars()) as string);
-      if (path.includes('://') || path.startsWith('//')) return 'Path inválido';
-      return `${project.baseUrl}${path}`;
+        this.editPath()[step.id] ?? (resolveTemplates(step.request.path, vars) as string);
+      if (path.includes('://') || path.startsWith('//')) {
+        return this.i18n.translate('playground.invalidPath');
+      }
+      const queryEntries = Object.entries(step.request.query ?? {});
+      if (!queryEntries.length) return `${project.baseUrl}${path}`;
+      const params = new URLSearchParams();
+      for (const [key, rawValue] of queryEntries) {
+        const resolved = resolveTemplates(String(rawValue), vars);
+        params.set(key, String(resolved));
+      }
+      const sep = path.includes('?') ? '&' : '?';
+      return `${project.baseUrl}${path}${sep}${params.toString()}`;
     } catch {
-      return 'Variável não resolvida';
+      return this.i18n.translate('playground.unresolvedVar');
     }
   }
 
@@ -181,21 +203,29 @@ export class PlaygroundComponent {
     if (type === 'body') {
       const text = this.editBody()[step.id] ?? '';
       if (text.length > 10_240) {
-        this.editErrors.update((value) => ({ ...value, [step.id]: 'Limite de 10 KB excedido.' }));
+        this.editErrors.update((value) => ({
+          ...value,
+          [step.id]: this.i18n.translate('playground.editLimitExceeded'),
+        }));
         return;
       }
       try {
         if (text.trim()) JSON.parse(text);
         this.editErrors.update((value) => ({ ...value, [step.id]: '' }));
       } catch {
-        this.editErrors.update((value) => ({ ...value, [step.id]: 'JSON inválido.' }));
+        this.editErrors.update((value) => ({
+          ...value,
+          [step.id]: this.i18n.translate('playground.invalidJson'),
+        }));
       }
     } else {
       const path = this.editPath()[step.id] ?? '';
       this.editErrors.update((value) => ({
         ...value,
         [step.id]:
-          path.includes('://') || path.startsWith('//') ? 'Path inválido.' : '',
+          path.includes('://') || path.startsWith('//')
+            ? this.i18n.translate('playground.invalidPath')
+            : '',
       }));
     }
   }
@@ -214,7 +244,7 @@ export class PlaygroundComponent {
     let command = `curl -X ${method} '${url}'`;
     if (step.auth === 'bearer') command += ` -H 'Authorization: Bearer $TOKEN'`;
     if (body !== undefined && body !== null) {
-      command += ` -H 'Content-Type: application/json' -d '${JSON.stringify(body).replace(/'/g, `'\"'\"'`)}'`;
+      command += ` -H 'Content-Type: application/json' -d '${JSON.stringify(body).replace(/'/g, `'\\''`)}'`;
     }
     void this.copyText(command, `curl-${step.id}`);
   }
@@ -241,6 +271,29 @@ export class PlaygroundComponent {
     return text.length > 50_000 ? text.slice(0, 50_000) : text;
   }
 
+  jsonTokens(step: Step): JsonToken[] {
+    return tokenizeJson(this.displayBody(step));
+  }
+
+  tokenClass(type: JsonTokenType): string {
+    switch (type) {
+      case 'key':
+        return 'text-sky-300';
+      case 'string':
+        return 'text-emerald-300';
+      case 'number':
+        return 'text-amber-300';
+      case 'boolean':
+        return 'text-violet-300';
+      case 'null':
+        return 'text-rose-300';
+      case 'punctuation':
+        return 'text-slate-400';
+      default:
+        return '';
+    }
+  }
+
   problemDetail(body: unknown): { title: string; detail: string; status: number } | null {
     if (!body || typeof body !== 'object') return null;
     const value = body as Record<string, unknown>;
@@ -263,19 +316,60 @@ export class PlaygroundComponent {
   }
 
   httpClass(status: number | null): string {
-    if (status === null) return 'border-slate-300';
-    if (status >= 200 && status < 300) return 'border-emerald-500 text-emerald-700';
-    if (status >= 300 && status < 400) return 'border-blue-500 text-blue-700';
-    if (status >= 400 && status < 500) return 'border-amber-500 text-amber-700';
-    return 'border-red-500 text-red-700';
+    if (status === null) return 'border-slate-300 dark:border-slate-700';
+    if (status >= 200 && status < 300) {
+      return 'border-emerald-600 text-emerald-800 dark:border-emerald-500 dark:text-emerald-300';
+    }
+    if (status >= 300 && status < 400) {
+      return 'border-blue-600 text-blue-800 dark:border-blue-500 dark:text-blue-300';
+    }
+    if (status >= 400 && status < 500) {
+      return 'border-amber-600 text-amber-800 dark:border-amber-500 dark:text-amber-300';
+    }
+    return 'border-red-600 text-red-800 dark:border-red-500 dark:text-red-300';
   }
 
-  isProjectCodeTodo(step: Project['codeSnippets'][number]): boolean {
-    return step.code.includes('TODO');
+  httpIcon(status: number | null): string {
+    if (status === null) return '•';
+    if (status >= 200 && status < 300) return '✓';
+    if (status >= 300 && status < 400) return '→';
+    if (status >= 400 && status < 500) return '!';
+    return '×';
+  }
+
+  isProjectCodeTodo(snippet: Project['codeSnippets'][number]): boolean {
+    return Boolean(snippet.todo) || snippet.code.includes('TODO');
   }
 
   isDiagramTodo(diagram: Project['diagrams'][number]): boolean {
-    return diagram.assetPath.toLowerCase().includes('TODO'.toLowerCase());
+    return Boolean(diagram.todo) || diagram.assetPath.toLowerCase().includes('todo');
+  }
+
+  visibleCodeSnippets(project: Project): Project['codeSnippets'] {
+    return project.codeSnippets.filter((snippet) => !this.isProjectCodeTodo(snippet));
+  }
+
+  visibleDiagrams(project: Project): Project['diagrams'] {
+    return project.diagrams.filter((diagram) => !this.isDiagramTodo(diagram));
+  }
+
+  onTabKeydown(event: KeyboardEvent): void {
+    const order: ('highlights' | 'code' | 'diagrams')[] = ['highlights', 'code', 'diagrams'];
+    const currentIndex = order.indexOf(this.activeTab());
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.activeTab.set(order[(currentIndex + 1) % order.length]);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.activeTab.set(order[(currentIndex - 1 + order.length) % order.length]);
+    }
+  }
+
+  private clearEdits(): void {
+    this.editOpen.set({});
+    this.editPath.set({});
+    this.editBody.set({});
+    this.editErrors.set({});
   }
 
   private runnerEmpty(): StepResult {

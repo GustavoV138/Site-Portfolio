@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# TODO: Atualizar este domínio após configurar o site público.
-Sitemap: https://TODO.example/sitemap.xml
+Sitemap: https://gustavov138.github.io/Site-Portfolio/sitemap.xml

@@ -1,0 +1,10 @@
+{
+  "/api/mini-crm/**": {
+    "target": "https://mini-crm-9b2r.onrender.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/mini-crm": ""
+    }
+  }
+}

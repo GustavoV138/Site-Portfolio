@@ -1,0 +1,4 @@
+{
+  "buildCommand": "npm run build:production:ignore-todos",
+  "outputDirectory": "dist/site-portfolio/browser"
+}

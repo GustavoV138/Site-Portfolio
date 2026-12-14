@@ -4,8 +4,15 @@
     "toggleTheme": "Toggle light or dark theme",
     "selectLanguage": "Select language",
     "mainNav": "Main navigation",
+    "desktopNav": "Desktop main navigation",
+    "mobileNav": "Mobile main navigation",
+    "goHome": "Go to top",
     "quickLinks": "Quick links",
-    "socialLinks": "External contacts"
+    "socialLinks": "External contacts",
+    "carouselIndicators": "Carousel indicators",
+    "carouselPrevious": "Previous project",
+    "carouselNext": "Next project",
+    "carouselItem": "{{current}} of {{total}}"
   },
   "nav": {
     "home": "Home",
@@ -25,7 +32,7 @@
       "badge": "Specialization",
       "title": "Backend Java Developer",
       "subtitle": "Building resilient, secure, and high-performance RESTful APIs. Test solutions directly here via the interactive Playground.",
-      "placeholder": "Home Section (will be developed in Stage 3)",
+      "livePrompt": "My projects run live. Test them below.",
       "ctaProjects": "Explore Projects & Playground",
       "ctaContact": "Get in Touch"
     },
@@ -33,13 +40,16 @@
       "badge": "About Me",
       "title": "Professional Profile & Architecture",
       "subtitle": "Specialized in distributed services, complex business rules, database optimization, and observability.",
-      "placeholder": "About Section (will be developed in Stage 3)"
+      "bio": "I'm a junior backend developer with a degree in Systems Analysis and Development, based in João Pessoa, Brazil. I focus on Java and Spring Boot, and I enjoy building well-organized REST APIs with layered code, PostgreSQL persistence and clear business rules. In my projects I have worked with JWT authentication, Flyway migrations, data validation and OpenAPI/Swagger documentation. I also went beyond the backend, I built an Android app in Kotlin that consumes one of my own APIs. Since backend work is hard to show visually, I built this site with a Playground where you can test my projects live. I'm looking for my first opportunity as a backend developer, to learn from a team and deliver clear, organized code.",
+      "downloadResume": "Download resume"
     },
     "projects": {
       "badge": "Production Projects",
       "title": "Projects & Interactive Playground",
       "subtitle": "Explore backend projects with live demonstrations connected to Render services.",
-      "placeholder": "Projects & Playground Section (will be developed in Stage 2 and Stage 3)",
+      "scenariosCountSingle": "1 interactive scenario",
+      "scenariosCountPlural": "{{count}} interactive scenarios",
+      "testBtn": "Test",
       "liveApi": "Live API",
       "statelessAuth": "Stateless Auth",
       "quickTest": "Test in 30 seconds"
@@ -48,9 +58,10 @@
       "badge": "Contact",
       "title": "Let's Talk?",
       "subtitle": "Available for full-time opportunities and freelance contracts. Quick response guaranteed.",
-      "placeholder": "Contact Section (will be developed in Stage 3)",
       "emailBtn": "Send Email (Gmail)",
-      "whatsappBtn": "Chat on WhatsApp"
+      "whatsappBtn": "Chat on WhatsApp",
+      "emailSubject": "Contact from portfolio",
+      "whatsappMessage": "Hello! I saw your portfolio and would like to talk."
     }
   },
   "theme": {
@@ -69,14 +80,21 @@
     "viewDetails": "View details",
     "liveDemo": "Live demo"
   },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The requested address does not exist. Return to the home page to continue browsing.",
+    "home": "Back to home"
+  },
   "playground": {
     "status": {
-      "waking": "Waking server… {{seconds}}s",
+      "waking": "Connecting to the server… {{seconds}}s",
+      "wakingA11y": "Connecting to the server",
       "online": "Online",
       "unavailable": "Unavailable",
       "checking": "Checking..."
     },
-    "repo": "Repository",
+    "backToProjects": "Back to projects",
+    "repo": "GitHub",
     "open": "Open Playground",
     "retry": "Try again",
     "docs": "Documentation",
@@ -98,13 +116,46 @@
     "editRequest": "Edit request",
     "path": "Path",
     "body": "Body",
+    "invalidPath": "Invalid path.",
+    "unresolvedVar": "Unresolved variable",
+    "editLimitExceeded": "10 KB limit exceeded.",
+    "invalidJson": "Invalid JSON.",
     "sessionRenewed": "Session renewed",
     "recorded": "recorded",
     "copyResult": "Copy result",
     "truncated": "The body exceeded 50 KB and was truncated.",
     "underTheHood": "Under the hood",
+    "emptyCode": "No code snippets available for this project yet.",
+    "emptyDiagrams": "No diagrams available for this project yet.",
+    "errors": {
+      "bootTimeout": "The server did not respond within the startup window.",
+      "requestFailed": "Failed to execute request.",
+      "invalidPath": "Invalid path: the request must use the project baseUrl.",
+      "sessionFailed": "Could not create demo session.",
+      "rateLimited": "Demo rate limit reached, please try again in a few seconds",
+      "rateLimitedRetry": "Demo rate limit reached, please try again in {{seconds}}s",
+      "networkCorsTimeout": "Network, CORS, or timeout failure.",
+      "saveNotFound": "Could not save \"{{varName}}\": jsonPath \"{{jsonPath}}\" did not find a value.",
+      "statusExpected": "Expected: {{status}}",
+      "statusUnexpected": "Unexpected: received {{status}}; expected {{expected}}.",
+      "statusDone": "Completed: {{status}}",
+      "statusOr": " or ",
+      "statusUndefined": "undefined"
+    },
     "tabs": { "highlights": "Technical decisions", "code": "Code", "diagrams": "Diagrams" },
-    "result": { "expected": "expected", "unexpected": "unexpected", "done": "completed", "running": "running", "failed": "failed", "skipped": "skipped", "pending": "pending" },
-    "notFound": { "title": "Project not found", "description": "No project exists with this identifier.", "home": "Back to home" }
+    "result": {
+      "expected": "expected",
+      "unexpected": "unexpected",
+      "done": "completed",
+      "running": "running",
+      "failed": "failed",
+      "skipped": "skipped",
+      "pending": "pending"
+    },
+    "notFound": {
+      "title": "Project not found",
+      "description": "No project exists with this identifier.",
+      "home": "Back to home"
+    }
   }
 }

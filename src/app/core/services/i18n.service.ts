@@ -1,4 +1,4 @@
-import { Injectable, inject, signal, computed, PLATFORM_ID } from '@angular/core';
+import { Injectable, inject, signal, computed, PLATFORM_ID, afterNextRender } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { I18n, SupportedLanguage } from '../models/i18n.model';
@@ -24,7 +24,7 @@ export class I18nService {
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
-      this.initClientLanguage();
+      afterNextRender(() => this.initClientLanguage());
     }
   }
 

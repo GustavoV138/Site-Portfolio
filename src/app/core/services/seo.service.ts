@@ -19,7 +19,7 @@ export class SeoService {
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => {
-        this.currentUrl = event.urlAfterRedirects.split('?')[0];
+        this.currentUrl = event.urlAfterRedirects.split(/[?#]/)[0] || '/';
         this.update();
       });
 
@@ -29,7 +29,7 @@ export class SeoService {
     });
 
     if (isPlatformBrowser(this.platformId)) {
-      this.currentUrl = this.document.location.pathname;
+      this.currentUrl = this.document.location.pathname || '/';
       this.update();
     }
   }
@@ -40,22 +40,33 @@ export class SeoService {
     const project = projectMatch
       ? PROJECTS_DATA.find((item) => item.id === projectMatch[1])
       : undefined;
+    const isHome = this.currentUrl === '/';
+    const isNotFound = !isHome && !project;
+
     const title = project
-      ? `${project.name} | ${PROJECTS_DATA.length >= 1 ? 'Playground' : ''}`.trim()
-      : lang === 'pt'
-        ? `${PROFILE_DATA.name} | Desenvolvedor Backend Java`
-        : `${PROFILE_DATA.name} | Java Backend Developer`;
+      ? `${project.name} | Playground`
+      : isNotFound
+        ? `${this.i18n.translate('notFound.title')} | ${PROFILE_DATA.name}`
+        : lang === 'pt'
+          ? `${PROFILE_DATA.name} | ${PROFILE_DATA.title.pt}`
+          : `${PROFILE_DATA.name} | ${PROFILE_DATA.title.en}`;
+
     const description = project
       ? this.i18n.translateI18n(project.summary)
-      : lang === 'pt'
-        ? 'Portfólio de desenvolvimento backend Java com projetos e playgrounds interativos.'
-        : 'Java backend development portfolio with projects and interactive playgrounds.';
-    const canonical = `${environment.siteUrl.replace(/\/$/, '')}${this.currentUrl}`;
+      : isNotFound
+        ? this.i18n.translate('notFound.description')
+        : lang === 'pt'
+          ? 'Portfólio de desenvolvimento backend Java com projetos e playgrounds interativos.'
+          : 'Java backend development portfolio with projects and interactive playgrounds.';
+
+    const canonicalPath = isNotFound ? '/' : this.currentUrl;
+    const canonical = `${environment.siteUrl.replace(/\/$/, '')}${canonicalPath}`;
     const image = `${environment.siteUrl.replace(/\/$/, '')}${environment.ogImagePath}`;
 
     this.document.title = title;
     this.document.documentElement.lang = lang;
     this.setMeta('name', 'description', description);
+    this.setMeta('name', 'robots', isNotFound ? 'noindex, nofollow' : 'index, follow');
     this.setCanonical(canonical);
     this.setMeta('property', 'og:title', title);
     this.setMeta('property', 'og:description', description);

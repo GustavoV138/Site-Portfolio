@@ -9,7 +9,10 @@ export const SKILLS_DATA: SkillCategory[] = [
     label: { pt: 'Frameworks', en: 'Frameworks' },
     items: ['Spring Boot', 'Spring Security', 'JWT', 'JPA/Hibernate'],
   },
-  { label: { pt: 'Bancos de dados', en: 'Databases' }, items: ['PostgreSQL', 'MySQL', 'SQL Server', 'H2'] },
+  {
+    label: { pt: 'Bancos de dados', en: 'Databases' },
+    items: ['PostgreSQL', 'MySQL', 'SQL Server', 'H2'],
+  },
   {
     label: { pt: 'Infra e DevOps', en: 'Infrastructure & DevOps' },
     items: ['Docker', 'Flyway', 'Maven'],
